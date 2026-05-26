@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Hesap Makinesi</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #0e0e12;
+  --panel: #17171f;
+  --surface: #1f1f2a;
+  --border: #2c2c3e;
+  --accent: #c8ff3e;
+  --accent-dark: #9fd400;
+  --text: #f5f5ff;
+  --muted: #6b6b8a;
+  --btn-num: #1f1f2a;
+  --btn-op: #2a2a38;
+  --btn-eq: #c8ff3e;
+  --red: #ff4f6d;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Outfit', sans-serif;
+}
+
+.calc-wrap {
+  width: 100%;
+  max-width: 360px;
+  padding: 16px;
+}
+
+.calc {
+  background: var(--panel);
+  border-radius: 28px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04) inset;
+}
+
+/* Display */
+.display {
+  padding: 28px 24px 20px;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+  background: linear-gradient(180deg, #111118 0%, var(--panel) 100%);
+}
+
+.display-history {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: right;
+  min-height: 20px;
+  margin-bottom: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.display-main {
+  font-family: 'Space Mono', monospace;
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: right;
+  line-height: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: font-size 0.15s;
+}
+
+.display-main.small { font-size: 32px; }
+.display-main.xsmall { font-size: 22px; }
+
+.display-main.flash {
+  animation: flash 0.15s ease;
+}
+
+@keyframes flash {
+  0% { color: var(--accent); }
+  100% { color: var(--text); }
+}
+
+/* Divider */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 0 16px;
+}
+
+/* Buttons */
+.buttons {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.btn {
+  height: 68px;
+  border-radius: 16px;
+  border: none;
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.08s;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0);
+  transition: background 0.1s;
+  border-radius: inherit;
+}
+
+.btn:active::after { background: rgba(255,255,255,0.07); }
+.btn:active { transform: scale(0.93); }
+
+/* Number buttons */
+.btn-num {
+  background: var(--btn-num);
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,0.05);
+  box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+}
+
+.btn-num:hover { background: #252532; }
+
+/* Operator buttons */
+.btn-op {
+  background: var(--btn-op);
+  color: var(--accent);
+  border: 1px solid rgba(200,255,62,0.1);
+  box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+  font-size: 22px;
+}
+
+.btn-op:hover { background: #313145; }
+
+/* Clear / special */
+.btn-clear {
+  background: rgba(255,79,109,0.12);
+  color: var(--red);
+  border: 1px solid rgba(255,79,109,0.15);
+  box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+  font-size: 16px;
+}
+
+.btn-clear:hover { background: rgba(255,79,109,0.2); }
+
+.btn-sign {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+  font-size: 18px;
+}
+
+.btn-sign:hover { background: #26263a; }
+
+/* Equals */
+.btn-eq {
+  background: var(--btn-eq);
+  color: #0e0e12;
+  border: none;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.4), 0 0 20px rgba(200,255,62,0.2);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.btn-eq:hover { background: #d4ff55; box-shadow: 0 4px 0 rgba(0,0,0,0.4), 0 0 30px rgba(200,255,62,0.35); }
+.btn-eq:active { box-shadow: 0 2px 0 rgba(0,0,0,0.4); transform: scale(0.93) translateY(2px); }
+
+/* Zero spans 2 cols */
+.btn-zero { grid-column: span 2; justify-content: flex-start; padding-left: 26px; }
+
+/* Top label */
+.calc-label {
+  text-align: center;
+  padding: 14px 0 0;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: 'Space Mono', monospace;
+}
+
+.accent-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+  box-shadow: 0 0 8px var(--accent);
+}
+</style>
+</head>
+<body>
+
+<div class="calc-wrap">
+  <div class="calc-label"><span class="accent-dot"></span>hesap makinesi</div>
+  <div class="calc" style="margin-top:10px">
+
+    <div class="display">
+      <div class="display-history" id="history"></div>
+      <div class="display-main" id="display">0</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="buttons">
+      <!-- Row 1 -->
+      <button class="btn btn-clear" onclick="clearAll()">AC</button>
+      <button class="btn btn-sign" onclick="toggleSign()">+/−</button>
+      <button class="btn btn-sign" onclick="percent()">%</button>
+      <button class="btn btn-op" onclick="setOp('/')">÷</button>
+
+      <!-- Row 2 -->
+      <button class="btn btn-num" onclick="input('7')">7</button>
+      <button class="btn btn-num" onclick="input('8')">8</button>
+      <button class="btn btn-num" onclick="input('9')">9</button>
+      <button class="btn btn-op" onclick="setOp('*')">×</button>
+
+      <!-- Row 3 -->
+      <button class="btn btn-num" onclick="input('4')">4</button>
+      <button class="btn btn-num" onclick="input('5')">5</button>
+      <button class="btn btn-num" onclick="input('6')">6</button>
+      <button class="btn btn-op" onclick="setOp('-')">−</button>
+
+      <!-- Row 4 -->
+      <button class="btn btn-num" onclick="input('1')">1</button>
+      <button class="btn btn-num" onclick="input('2')">2</button>
+      <button class="btn btn-num" onclick="input('3')">3</button>
+      <button class="btn btn-op" onclick="setOp('+')">+</button>
+
+      <!-- Row 5 -->
+      <button class="btn btn-num btn-zero" onclick="input('0')">0</button>
+      <button class="btn btn-num" onclick="inputDot()">.</button>
+      <button class="btn btn-eq" onclick="calculate()">=</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let current = '0';
+let prev = '';
+let operator = null;
+let justCalc = false;
+
+const display = document.getElementById('display');
+const history = document.getElementById('history');
+
+function updateDisplay(val) {
+  display.textContent = val;
+  const len = val.length;
+  display.className = 'display-main' + (len > 12 ? ' xsmall' : len > 9 ? ' small' : '');
+}
+
+function flash() {
+  display.classList.remove('flash');
+  void display.offsetWidth;
+  display.classList.add('flash');
+}
+
+function input(digit) {
+  if (justCalc) { current = digit; justCalc = false; }
+  else if (current === '0') current = digit;
+  else if (current.length < 12) current += digit;
+  updateDisplay(current);
+}
+
+function inputDot() {
+  if (justCalc) { current = '0.'; justCalc = false; }
+  else if (!current.includes('.')) current += '.';
+  updateDisplay(current);
+}
+
+function setOp(op) {
+  if (operator && !justCalc) calculate(true);
+  prev = current;
+  operator = op;
+  justCalc = false;
+  current = '0';
+  const sym = {'+':'+', '-':'−', '*':'×', '/':'÷'}[op];
+  history.textContent = prev + ' ' + sym;
+}
+
+function calculate(chain = false) {
+  if (!operator || !prev) return;
+  const a = parseFloat(prev);
+  const b = parseFloat(current);
+  let result;
+  switch(operator) {
+    case '+': result = a + b; break;
+    case '-': result = a - b; break;
+    case '*': result = a * b; break;
+    case '/': result = b === 0 ? 'Hata' : a / b; break;
+  }
+  const sym = {'+':'+', '-':'−', '*':'×', '/':'÷'}[operator];
+  if (!chain) {
+    history.textContent = prev + ' ' + sym + ' ' + current + ' =';
+    operator = null;
+  }
+  const str = result === 'Hata' ? 'Hata' : parseFloat(result.toPrecision(12)).toString();
+  current = str;
+  prev = str;
+  justCalc = true;
+  updateDisplay(str);
+  flash();
+}
+
+function clearAll() {
+  current = '0'; prev = ''; operator = null; justCalc = false;
+  history.textContent = '';
+  updateDisplay('0');
+}
+
+function toggleSign() {
+  if (current === '0') return;
+  current = current.startsWith('-') ? current.slice(1) : '-' + current;
+  updateDisplay(current);
+}
+
+function percent() {
+  const val = parseFloat(current) / 100;
+  current = parseFloat(val.toPrecision(12)).toString();
+  updateDisplay(current);
+}
+
+// Keyboard support
+document.addEventListener('keydown', e => {
+  if (e.key >= '0' && e.key <= '9') input(e.key);
+  else if (e.key === '.') inputDot();
+  else if (e.key === '+') setOp('+');
+  else if (e.key === '-') setOp('-');
+  else if (e.key === '*') setOp('*');
+  else if (e.key === '/') { e.preventDefault(); setOp('/'); }
+  else if (e.key === 'Enter' || e.key === '=') calculate();
+  else if (e.key === 'Escape') clearAll();
+  else if (e.key === 'Backspace') {
+    if (current.length > 1) current = current.slice(0,-1);
+    else current = '0';
+    updateDisplay(current);
+  }
+});
+</script>
+</body>
+</html>
